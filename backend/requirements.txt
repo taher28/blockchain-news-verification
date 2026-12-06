@@ -3,3 +3,5 @@ flask-cors
 beautifulsoup4
 lxml
 playwright
+pycryptodome
+python-dotenv
