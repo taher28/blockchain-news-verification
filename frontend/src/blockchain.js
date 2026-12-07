@@ -1,6 +1,7 @@
 import { ethers } from 'ethers'
 import contractAddress from './contract-address.json'
 import ChainVerifyABI from './ChainVerifyABI.json'
+import UserVerifierABI from './UserVerifierABI.json'
 
 const HARDHAT_CHAIN_ID = '0x7a69'
 const RPC_URL = 'http://127.0.0.1:8545'
@@ -84,9 +85,14 @@ export async function registerOnChain(articleId, contentHash, watermarkId) {
 }
 
 export async function recordVerificationOnChain(articleId) {
-  const contract = await getContract()
+  if (!contractAddress.UserVerifier) throw new Error('UserVerifier contract address not found. Redeploy contracts.')
+  
+  const { signer } = await connectWallet()
+  // Use the NEW UserVerifier contract here
+  const verifierContract = new ethers.Contract(contractAddress.UserVerifier, UserVerifierABI, signer)
+
   try {
-    const tx = await contract.recordVerification(articleId, { 
+    const tx = await verifierContract.logVerification(articleId, { 
       gasLimit: 100000,
       gasPrice: ethers.parseUnits("1", "gwei")
     })
